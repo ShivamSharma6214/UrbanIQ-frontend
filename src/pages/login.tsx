@@ -1,5 +1,7 @@
 import { useState, useCallback } from "react";
 import { registerUser, loginUser, fetchUser } from "../api";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../contexts/AuthContext";
 
 interface AuthResponse {
   token?: string;
@@ -24,10 +26,11 @@ const InputField = ({
     value={value}
     onChange={(e) => onChange(e.target.value)}
     className="w-full px-4 py-2 rounded-md
-               bg-[#F5E0C8] dark:bg-[#5C432A]
-               text-[#1C1C1C] dark:text-[#D2B48C]
-               border border-black/20
-               focus:ring-2 focus:ring-[#8B5E3C] outline-none
+               bg-[#020617]
+               text-[var(--text-primary)]
+               placeholder:text-[#6B7280]
+               border border-[var(--border-default)]
+               focus:border-[var(--accent-primary)] focus:outline-none
                transition-colors duration-300"
   />
 );
@@ -39,6 +42,8 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
   const [loggedIn, setLoggedIn] = useState(false);
+  const navigate = useNavigate();
+  const { setToken, setUser } = useAuth();
 
   const handleSubmit = useCallback(async () => {
     setMessage(""); // clear previous messages
@@ -46,16 +51,17 @@ export default function LoginPage() {
       let res: AuthResponse;
       if (isSignUp) {
         res = await registerUser({ name, email, password });
-        setMessage(res.message || res.error || "Sign up successful!");
       } else {
         res = await loginUser({ email, password });
-        if (res.token) {
-          localStorage.setItem("token", res.token);
-          await fetchUser(res.token);
-          setLoggedIn(true);
-        } else {
-          setMessage(res.error || "Login failed");
-        }
+      }
+      if (res.token) {
+        // Fetch and store user; set global token
+        try { const u = await fetchUser(res.token); setUser(u); } catch {}
+        setToken(res.token);
+        setLoggedIn(true);
+        navigate("/", { replace: true });
+      } else {
+        setMessage(res.error || (isSignUp ? "Registration failed" : "Login failed"));
       }
     } catch (err) {
       setMessage("Something went wrong. Please try again.");
@@ -65,19 +71,13 @@ export default function LoginPage() {
 
   return (
     <>
-      {/* Top gradient line */}
-      <div className="fixed top-[72px] left-0 right-0 h-2 z-40
-                      bg-gradient-to-r from-[#C78C5E] to-[#A67C52]
-                      dark:from-[#4A3521] dark:to-[#3A2618]" />
-
       <div className="min-h-screen flex items-center justify-center
-                      bg-[#D2B48C] dark:bg-[#3E2C1C] px-4 sm:px-6">
+                      bg-[var(--bg-main)] px-4 sm:px-6">
         <div className="w-full max-w-md p-6 sm:p-8 rounded-2xl shadow-2xl
-                        bg-gradient-to-tr from-[#E6C89C] to-[#C78C5E]
-                        dark:from-[#4A3524] dark:to-[#3A2618]
+                        bg-[var(--bg-surface)] border border-[var(--border-default)]
                         transition-colors duration-500">
 
-          <h2 className="text-3xl sm:text-4xl font-bold text-[#1C1C1C] dark:text-[#D2B48C] text-center mb-6">
+          <h2 className="text-3xl sm:text-4xl font-semibold text-[var(--text-primary)] text-center mb-6 tracking-tight">
             {isSignUp ? "Sign Up" : "Sign In"}
           </h2>
 
@@ -92,9 +92,9 @@ export default function LoginPage() {
               type="button"
               onClick={handleSubmit}
               className="w-full py-2 rounded-md
-                         bg-[#8B5E3C] dark:bg-[#A67C52]
-                         text-[#F5E0C8] dark:text-[#1C1C1C]
-                         font-semibold hover:opacity-90 transition
+                         bg-[var(--accent-primary)]
+                         text-white
+                         font-medium hover:opacity-90 transition
                          focus:outline-none focus:ring-0 border-0"
             >
               {isSignUp ? "Sign Up" : "Sign In"}
@@ -106,16 +106,16 @@ export default function LoginPage() {
           )}
 
           {loggedIn && (
-            <p className="text-center mt-2 text-[#1C1C1C] dark:text-[#D2B48C] font-semibold">
+            <p className="text-center mt-2 text-green-400 font-medium">
               🎉 Congratulations! You are logged in.
             </p>
           )}
 
-          <p className="text-center mt-4 text-[#302f2f] dark:text-[#D2B48C]">
+          <p className="text-center mt-4 text-[var(--text-secondary)]">
             {isSignUp ? "Already have an account?" : "Don't have an account?"}{" "}
             <button
               onClick={() => setIsSignUp(!isSignUp)}
-              className="font-semibold text-[#C78C5E] dark:text-[#E6C89C] hover:text-[#A67C52] dark:hover:text-[#C78C5E] transition-colors focus:outline-none focus:ring-0"
+              className="font-medium text-[var(--accent-primary)] hover:opacity-80 transition-colors focus:outline-none focus:ring-0"
             >
               {isSignUp ? "Sign In" : "Sign Up"}
             </button>

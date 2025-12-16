@@ -41,21 +41,18 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen">
-      {/* Partition line below navbar */}
-      <div className="fixed top-[72px] left-0 right-0 h-2 z-40
-                      bg-gradient-to-r from-[#C78C5E] to-[#A67C52]
-                      dark:from-[#4A3521] dark:to-[#3A2618]"></div>
+    <div className="min-h-screen bg-[var(--bg-main)]">
+      {/* Partition line removed */}
 
       {/* Welcome Modal */}
       {showWelcomeModal && (
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-6">
-          <div className="bg-white dark:bg-[#3E2C1C] rounded-2xl p-6 sm:p-8 max-w-2xl w-full shadow-2xl">
+          <div className="bg-[var(--bg-surface)] rounded-2xl p-6 sm:p-8 max-w-2xl w-full shadow-2xl border border-[var(--border-default)]">
             <div className="text-center mb-6 sm:mb-8">
-              <h2 className="text-3xl sm:text-4xl font-bold text-[#1C1C1C] dark:text-[#D2B48C] mb-2 sm:mb-4">
+              <h2 className="text-3xl sm:text-4xl font-semibold text-[var(--text-primary)] mb-2 sm:mb-4 tracking-tight">
                 Welcome to UrbanIQ
               </h2>
-              <p className="text-lg sm:text-xl text-[#3E2C1C] dark:text-[#D2B48C]/80">
+              <p className="text-lg sm:text-xl text-[var(--text-secondary)]">
                 How would you like to use our platform today?
               </p>
             </div>
@@ -69,15 +66,15 @@ export default function Home() {
                 <button
                   key={item.mode}
                   onClick={() => handleModeSelection(item.mode as any)}
-                  className="w-full p-4 sm:p-6 rounded-xl border-2 border-[#8B5E3C] dark:border-[#A67C52] 
-                             bg-white dark:bg-[#4A3521] text-[#1C1C1C] dark:text-[#D2B48C]
-                             hover:bg-[#8B5E3C] dark:hover:bg-[#A67C52] hover:text-[#F5E0C8] dark:hover:text-[#1C1C1C]
+                  className="w-full p-4 sm:p-6 rounded-xl border border-[var(--border-default)]
+                             bg-[var(--bg-main)] text-[var(--text-primary)]
+                             hover:bg-[var(--accent-primary)] hover:text-white
                              transition-all duration-300 text-left flex items-center space-x-4"
                 >
                   <div className="text-3xl sm:text-4xl">{item.emoji}</div>
                   <div>
-                    <h3 className="text-lg sm:text-xl font-bold">{item.title}</h3>
-                    <p className="text-sm sm:text-base text-[#3E2C1C] dark:text-[#D2B48C]/70">{item.description}</p>
+                    <h3 className="text-lg sm:text-xl font-semibold">{item.title}</h3>
+                    <p className="text-sm sm:text-base text-[var(--text-secondary)]">{item.description}</p>
                   </div>
                 </button>
               ))}
@@ -87,24 +84,22 @@ export default function Home() {
       )}
 
       {/* Hero Section */}
-      <section className="relative h-[80vh] flex items-center justify-center
-                        bg-gradient-to-br from-[#D2B48C] via-[#C78C5E] to-[#8B5E3C]
-                        dark:from-[#3E2C1C] dark:via-[#4A3521] dark:to-[#2C1A0F] px-4 sm:px-6">
+      <section className="relative h-[80vh] flex items-center justify-center bg-[var(--bg-main)] px-4 sm:px-6">
         <div className="relative z-10 text-center max-w-4xl mx-auto">
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold text-[#1C1C1C] dark:text-[#D2B48C] mb-4">
+          <h1 className="text-4xl sm:text-5xl md:text-6xl font-semibold text-[var(--text-primary)] mb-4 tracking-tight">
             UrbanIQ — Your Voice, Your City
           </h1>
-          <p className="text-base sm:text-lg md:text-xl text-[#3E2C1C] dark:text-[#D2B48C]/90 mb-6 sm:mb-8">
+          <p className="text-base sm:text-lg md:text-xl text-[var(--text-secondary)] mb-6 sm:mb-8">
             Report issues, discover authentic spots, and stay ahead with smart city alerts.
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <button className="bg-[#8B5E3C] dark:bg-[#A67C52] text-[#F5E0C8] dark:text-[#1C1C1C] 
-                               px-6 py-3 rounded-lg font-semibold hover:opacity-90 transition">
+            <button 
+              onClick={() => navigate('/report')}
+              className="bg-[var(--accent-primary)] text-white px-6 py-3 rounded-lg font-medium hover:opacity-90 transition">
               Report an Issue
             </button>
-            <button className="bg-[#8B5E3C] dark:bg-[#A67C52] text-[#F5E0C8] dark:text-[#1C1C1C] 
-                               px-6 py-3 rounded-lg font-semibold hover:opacity-90 transition">
+            <button className="bg-[var(--accent-primary)] text-white px-6 py-3 rounded-lg font-medium hover:opacity-90 transition">
               Explore City
             </button>
           </div>
@@ -112,43 +107,44 @@ export default function Home() {
       </section>
 
       {/* Complaints Section */}
-      <section className="py-12 sm:py-16 bg-[#F5E0C8] dark:bg-[#2C1A0F]">
+      <section className="py-12 sm:py-16 border-t border-[var(--border-default)]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="text-center mb-10 sm:mb-12">
-            <h2 className="text-3xl sm:text-4xl font-bold text-[#1C1C1C] dark:text-[#D2B48C] mb-2 sm:mb-4">
+            <h2 className="text-3xl sm:text-4xl font-semibold text-[var(--text-primary)] mb-2 sm:mb-4 tracking-tight">
               Recent Civic Reports
             </h2>
-            <p className="text-base sm:text-lg text-[#3E2C1C] dark:text-[#D2B48C]/80">
+            <p className="text-base sm:text-lg text-[var(--text-secondary)]">
               See what your neighbors are reporting and join the conversation
             </p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 mb-6 sm:mb-8">
             {recentComplaints.map((complaint) => (
-              <div key={complaint.id} className="bg-white dark:bg-[#3E2C1C] rounded-xl shadow-lg p-4 sm:p-6
+              <div key={complaint.id} className="bg-[var(--bg-surface)] border border-[var(--border-default)] rounded-xl shadow-lg p-4 sm:p-6
                                                 hover:shadow-xl transition-all duration-300">
                 <div className="flex items-center mb-4">
                   <div className="text-2xl sm:text-3xl mr-3 sm:mr-4">{complaint.thumbnail}</div>
                   <div>
-                    <h3 className="font-bold text-[#1C1C1C] dark:text-[#D2B48C]">{complaint.title}</h3>
-                    <p className="text-sm sm:text-base text-[#3E2C1C] dark:text-[#D2B48C]/70">{complaint.location}</p>
+                    <h3 className="font-semibold text-[var(--text-primary)]">{complaint.title}</h3>
+                    <p className="text-sm sm:text-base text-[var(--text-secondary)]">{complaint.location}</p>
                   </div>
                 </div>
                 <div className="flex justify-between items-center text-xs sm:text-sm">
                   <span className={`px-2 py-1 rounded-full font-semibold ${
-                    complaint.status === "Resolved" ? "bg-green-100 text-green-800" :
-                    complaint.status === "In Review" ? "bg-yellow-100 text-yellow-800" :
-                    "bg-red-100 text-red-800"
+                    complaint.status === "Resolved" ? "bg-green-900/30 text-green-300 border border-green-800" :
+                    complaint.status === "In Review" ? "bg-blue-900/30 text-blue-300 border border-blue-800" :
+                    "bg-red-900/30 text-red-300 border border-red-800"
                   }`}>{complaint.status}</span>
-                  <span className="text-[#3E2C1C] dark:text-[#D2B48C]/60">{complaint.time}</span>
+                  <span className="text-[var(--text-secondary)]">{complaint.time}</span>
                 </div>
               </div>
             ))}
           </div>
 
           <div className="text-center">
-            <button className="bg-[#8B5E3C] dark:bg-[#A67C52] text-[#F5E0C8] dark:text-[#1C1C1C] 
-                               px-6 py-3 rounded-lg font-semibold hover:opacity-90 transition">
+            <button 
+              onClick={() => navigate('/report')}
+              className="bg-[var(--accent-primary)] text-white px-6 py-3 rounded-lg font-medium hover:opacity-90 transition">
               Report Your Issue
             </button>
           </div>
@@ -156,32 +152,32 @@ export default function Home() {
       </section>
 
       {/* City Guide Section */}
-      <section className="py-12 sm:py-16 bg-[#F5E0C8] dark:bg-[#2C1A0F]">
+      <section className="py-12 sm:py-16 border-t border-[var(--border-default)]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="text-center mb-10 sm:mb-12">
-            <h2 className="text-3xl sm:text-4xl font-bold text-[#1C1C1C] dark:text-[#D2B48C] mb-2 sm:mb-4">
+            <h2 className="text-3xl sm:text-4xl font-semibold text-[var(--text-primary)] mb-2 sm:mb-4 tracking-tight">
               Discover Authentic City Spots
             </h2>
-            <p className="text-base sm:text-lg text-[#3E2C1C] dark:text-[#D2B48C]/80">
+            <p className="text-base sm:text-lg text-[var(--text-secondary)]">
               For foreigners & locals who want authentic city experiences
             </p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
             {citySpots.map((spot) => (
-              <div key={spot.id} className="bg-white dark:bg-[#3E2C1C] rounded-xl shadow-lg p-4 sm:p-6
+              <div key={spot.id} className="bg-[var(--bg-surface)] border border-[var(--border-default)] rounded-xl shadow-lg p-4 sm:p-6
                                           hover:shadow-xl transition-all duration-300">
                 <div className="mb-4">
-                  <h3 className="text-lg sm:text-xl font-bold text-[#1C1C1C] dark:text-[#D2B48C] mb-1">{spot.name}</h3>
-                  <p className="text-sm sm:text-base text-[#8B5E3C] dark:text-[#A67C52] font-semibold">{spot.cuisine} • {spot.location}</p>
+                  <h3 className="text-lg sm:text-xl font-semibold text-[var(--text-primary)] mb-1">{spot.name}</h3>
+                  <p className="text-sm sm:text-base text-[var(--text-secondary)] font-medium">{spot.cuisine} • {spot.location}</p>
                 </div>
-                <p className="text-sm sm:text-base text-[#3E2C1C] dark:text-[#D2B48C]/80 mb-4 italic">"{spot.review}"</p>
+                <p className="text-sm sm:text-base text-[var(--text-secondary)] mb-4 italic">"{spot.review}"</p>
                 <div className="flex justify-between items-center text-sm sm:text-base">
                   <div className="flex items-center">
                     <span className="text-yellow-500">⭐</span>
-                    <span className="ml-1 font-semibold text-[#1C1C1C] dark:text-[#D2B48C]">{spot.rating}</span>
+                    <span className="ml-1 font-semibold text-[var(--text-primary)]">{spot.rating}</span>
                   </div>
-                  <button className="text-[#8B5E3C] dark:text-[#A67C52] font-semibold hover:opacity-80 transition text-sm sm:text-base">
+                  <button className="text-[var(--accent-primary)] font-medium hover:opacity-80 transition text-sm sm:text-base">
                     Explore on Map →
                   </button>
                 </div>

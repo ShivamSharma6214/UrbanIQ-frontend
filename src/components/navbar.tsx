@@ -1,56 +1,45 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
-import { Moon, Sun, ChevronDown, Menu, X } from "lucide-react";
-import { useMode } from "../contexts/ModeContext";
+import { Menu, X, User, ChevronDown } from "lucide-react";
+import { useAuth } from "../contexts/AuthContext";
 
 export default function Navbar() {
-  const [darkMode, setDarkMode] = useState(false);
-  const [showModeDropdown, setShowModeDropdown] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const { mode, setMode } = useMode();
+  const { isAuthenticated, logout } = useAuth();
+  const [showProfileDropdown, setShowProfileDropdown] = useState(false);
   const navigate = useNavigate();
-
-  useEffect(() => {
-    if (darkMode) document.documentElement.classList.add("dark");
-    else document.documentElement.classList.remove("dark");
-  }, [darkMode]);
-
-  const handleModeSwitch = (newMode: "resident" | "visitor" | "casual") => {
-    setMode(newMode);
-    setShowModeDropdown(false);
-    setMobileMenuOpen(false);
-    navigate(`/${newMode}`);
-  };
 
   const navLinks = [
     { name: "Home", to: "/" },
     { name: "About", to: "/about" },
     { name: "Services", to: "/services" },
+    { name: "Explore", to: "/explore" },
     { name: "Contact", to: "/contact" },
+    ...(isAuthenticated ? [] : []),
   ];
 
   return (
-    <nav className="bg-[#D2B48C] dark:bg-[#3E2C1C] shadow-md fixed w-full z-50 top-0">
+    <nav className="bg-[var(--bg-navbar)] shadow-lg fixed w-full z-50 top-0 border-b border-[var(--border-default)]">
       <div className="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
         {/* Logo */}
         <Link
           to="/"
-          className="text-2xl font-bold text-[#1C1C1C] dark:text-[#D2B48C] hover:opacity-80"
+          className="text-2xl font-semibold text-[var(--text-primary)] hover:opacity-80 tracking-tight"
         >
           UrbanIQ
         </Link>
 
         {/* Desktop Nav Links */}
-        <div className="hidden md:flex space-x-10">
+        <div className="hidden md:flex space-x-8">
           {navLinks.map((link) => (
             <NavLink
               key={link.to}
               to={link.to}
               className={({ isActive }) =>
-                `text-lg relative ${
+                `text-sm font-medium transition-colors ${
                   isActive
-                    ? "text-[#1C1C1C] dark:text-[#D2B48C] font-semibold"
-                    : "text-[#3E2C1C] dark:text-[#D2B48C]/70 hover:text-[#1C1C1C]/90 dark:hover:text-[#D2B48C]"
+                    ? "text-[var(--accent-primary)]"
+                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 }`
               }
             >
@@ -59,66 +48,33 @@ export default function Navbar() {
           ))}
         </div>
 
-        {/* Right - Mode, Login, Theme */}
+        {/* Right - Login/Profile */}
         <div className="hidden md:flex items-center space-x-4">
-          {/* Mode Dropdown */}
-          {mode && (
-            <div className="relative mode-dropdown">
+          {isAuthenticated ? (
+            <div className="relative">
               <button
-                onClick={() => setShowModeDropdown(!showModeDropdown)}
-                className="bg-[#8B5E3C] dark:bg-[#A67C52] text-[#F5E0C8] dark:text-[#1C1C1C] 
-                           px-4 py-2 rounded-lg font-semibold flex items-center space-x-2"
+                onClick={() => setShowProfileDropdown(!showProfileDropdown)}
+                className="bg-[var(--accent-primary)] text-white px-3 py-2 rounded-md text-sm hover:opacity-90 transition flex items-center gap-2 font-medium"
               >
-                <span>
-                  {mode === "resident"
-                    ? "🏠 Resident"
-                    : mode === "visitor"
-                    ? "🗺️ Visitor"
-                    : "🎭 Casual"}
-                </span>
-                <ChevronDown
-                  size={16}
-                  className={`transition-transform ${
-                    showModeDropdown ? "rotate-180" : ""
-                  }`}
-                />
+                <User size={16} />
+                Profile
+                <ChevronDown size={16} className={`transition-transform ${showProfileDropdown ? 'rotate-180' : ''}`} />
               </button>
-
-              {showModeDropdown && (
-                <div className="absolute top-full right-0 mt-2 w-40 bg-[#F5E0C8] dark:bg-[#E6C89C] 
-                                rounded-lg shadow-lg border border-[#8B5E3C]/30 dark:border-[#A67C52]/30 z-50">
-                  {["resident", "visitor", "casual"].map((m) => (
-                    <button
-                      key={m}
-                      onClick={() =>
-                        handleModeSwitch(m as "resident" | "visitor" | "casual")
-                      }
-                      className="w-full px-4 py-2 text-left bg-[#F5E0C8] dark:bg-[#E6C89C]
-                                 hover:bg-[#8B5E3C] dark:hover:bg-[#A67C52]
-                                 hover:text-[#F5E0C8] dark:hover:text-[#1C1C1C]
-                                 transition-colors"
-                    >
-                      {m === "resident" ? "🏠 Resident" : m === "visitor" ? "🗺️ Visitor" : "🎭 Casual"}
-                    </button>
-                  ))}
+              {showProfileDropdown && (
+                <div className="absolute right-0 mt-2 w-44 bg-[var(--bg-surface)] rounded-lg shadow-lg border border-[var(--border-default)] z-50">
+                  <Link to="/profile" onClick={() => setShowProfileDropdown(false)} className="block px-4 py-2 text-sm text-[var(--text-primary)] hover:bg-[var(--accent-primary)] hover:text-white">My Profile</Link>
+                  <button onClick={() => { setShowProfileDropdown(false); logout(); navigate('/'); }} className="block w-full text-left px-4 py-2 text-sm text-[var(--accent-danger)] hover:bg-[var(--accent-danger)]/10">Logout</button>
                 </div>
               )}
             </div>
+          ) : (
+            <Link
+              to="/login"
+              className="bg-[var(--accent-primary)] text-white px-4 py-2 rounded-md text-sm hover:opacity-90 transition font-medium"
+            >
+              Login
+            </Link>
           )}
-
-          <Link
-            to="/login"
-            className="bg-[#8B5E3C] dark:bg-[#A67C52] text-[#F5E0C8] dark:text-[#1C1C1C] px-4 py-2 rounded-lg hover:opacity-80 transition"
-          >
-            Login
-          </Link>
-
-          <button
-            onClick={() => setDarkMode(!darkMode)}
-            className="p-2 rounded-full bg-[#8B5E3C] dark:bg-[#A67C52] hover:opacity-80 transition"
-          >
-            {darkMode ? <Sun className="text-[#D2B48C]" size={20} /> : <Moon className="text-[#1C1C1C]" size={20} />}
-          </button>
         </div>
 
         {/* Mobile Hamburger */}
@@ -131,39 +87,32 @@ export default function Navbar() {
 
       {/* Mobile Menu */}
       {mobileMenuOpen && (
-        <div className="md:hidden bg-[#D2B48C] dark:bg-[#3E2C1C] px-6 pb-4 space-y-2">
+        <div className="md:hidden bg-[var(--bg-surface)] border-t border-[var(--border-default)] px-6 pb-4 space-y-2">
           {navLinks.map((link) => (
             <NavLink
               key={link.to}
               to={link.to}
               onClick={() => setMobileMenuOpen(false)}
-              className="block text-lg text-[#1C1C1C] dark:text-[#D2B48C] font-medium"
+              className="block text-lg text-[var(--text-primary)] font-medium py-2"
             >
               {link.name}
             </NavLink>
           ))}
 
-          {/* Mode Buttons */}
-          {["resident", "visitor", "casual"].map((m) => (
-            <button
-              key={m}
-              onClick={() =>
-                handleModeSwitch(m as "resident" | "visitor" | "casual")
-              }
-              className="w-full text-left px-4 py-2 bg-[#F5E0C8] dark:bg-[#E6C89C]
-                         hover:bg-[#8B5E3C] dark:hover:bg-[#A67C52]
-                         hover:text-[#F5E0C8] dark:hover:text-[#1C1C1C] transition-colors"
+          {isAuthenticated ? (
+            <div className="space-y-2 pt-2 border-t border-[var(--border-default)]">
+              <Link to="/profile" onClick={() => setMobileMenuOpen(false)} className="block px-4 py-2 bg-[var(--bg-main)] border border-[var(--border-default)] text-[var(--text-primary)] rounded-lg">My Profile</Link>
+              <button onClick={() => { logout(); navigate('/'); setMobileMenuOpen(false); }} className="block w-full px-4 py-2 bg-red-600 text-white rounded-lg">Logout</button>
+            </div>
+          ) : (
+            <Link
+              to="/login"
+              onClick={() => setMobileMenuOpen(false)}
+              className="block px-4 py-2 bg-[var(--accent-primary)] text-white rounded-lg hover:opacity-90 transition mt-2"
             >
-              {m === "resident" ? "🏠 Resident" : m === "visitor" ? "🗺️ Visitor" : "🎭 Casual"}
-            </button>
-          ))}
-
-          <Link
-            to="/login"
-            className="block px-4 py-2 bg-[#8B5E3C] dark:bg-[#A67C52] text-[#F5E0C8] dark:text-[#1C1C1C] rounded-lg hover:opacity-80 transition"
-          >
-            Login
-          </Link>
+              Login
+            </Link>
+          )}
         </div>
       )}
     </nav>

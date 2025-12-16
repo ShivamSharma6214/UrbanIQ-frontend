@@ -1,7 +1,9 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 export default function Resident() {
   const [selectedCategory, setSelectedCategory] = useState("all");
+  const navigate = useNavigate();
   
   const complaintCategories = [
     { id: "all", name: "All Issues", icon: "📋" },
@@ -59,19 +61,14 @@ export default function Resident() {
     : recentComplaints.filter(complaint => complaint.category === selectedCategory);
 
   return (
-    <div className="min-h-screen bg-[#D2B48C] dark:bg-[#3E2C1C] py-8 overflow-x-hidden">
-      {/* Partition line after navbar */}
-      <div className="fixed top-[72px] left-0 right-0 h-[3px] z-40
-                      bg-gradient-to-r from-[#C69C6D] to-[#B8895C]
-                      dark:from-[#A67C52] dark:to-[#8B5E3C]"></div>
-
+    <div className="min-h-screen bg-[var(--bg-main)] py-8 overflow-x-hidden">
       <div className="max-w-7xl mx-auto px-6 mt-8">
         {/* Header */}
         <div className="text-center mb-12">
-          <h1 className="text-5xl font-bold text-[#1C1C1C] dark:text-[#D2B48C] mb-4">
+          <h1 className="text-5xl font-semibold text-[var(--text-primary)] mb-4 tracking-tight">
             🏠 Resident Dashboard
           </h1>
-          <p className="text-xl text-[#3E2C1C] dark:text-[#D2B48C]/80">
+          <p className="text-xl text-[var(--text-secondary)]">
             Submit complaints and track city issues in your neighborhood
           </p>
         </div>
@@ -79,18 +76,23 @@ export default function Resident() {
         {/* Quick Actions */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
           {[
-            { icon: "📝", title: "Submit Complaint", desc: "Report infrastructure issues, safety concerns, or other problems", btn: "Report Issue" },
-            { icon: "📊", title: "Track Progress", desc: "Monitor the status of your submitted complaints", btn: "View Status" },
-            { icon: "🗺️", title: "Neighborhood Map", desc: "See all reported issues in your area on an interactive map", btn: "View Map" }
+            { icon: "📝", title: "Submit Complaint", desc: "Report infrastructure issues, safety concerns, or other problems", btn: "Report Issue", action: "report" },
+            { icon: "📊", title: "Track Progress", desc: "Monitor the status of your submitted complaints", btn: "View Reports", action: "reports" },
+            { icon: "🗺️", title: "Neighborhood Map", desc: "See all reported issues in your area on an interactive map", btn: "View Map", action: "map" }
           ].map((card, index) => (
-            <div key={index} className="bg-[#FAF3E0] dark:bg-[#4A3521] rounded-xl p-6 shadow-lg text-center">
+            <div key={index} className="bg-[var(--bg-surface)] border border-[var(--border-default)] rounded-xl p-6 shadow-lg text-center">
               <div className="text-4xl mb-4">{card.icon}</div>
-              <h3 className="text-xl font-bold text-[#1C1C1C] dark:text-[#D2B48C] mb-2">{card.title}</h3>
-              <p className="text-[#3E2C1C] dark:text-[#D2B48C]/70 mb-4">{card.desc}</p>
-              <button className="bg-[#C69C6D] dark:bg-[#E0B98D] 
-                               text-[#3A2618] dark:text-[#1C1C1C]
+              <h3 className="text-xl font-semibold text-[var(--text-primary)] mb-2">{card.title}</h3>
+              <p className="text-[var(--text-secondary)] mb-4">{card.desc}</p>
+              <button 
+                onClick={() => {
+                  if (card.action === 'report') navigate('/report');
+                  else if (card.action === 'reports') navigate('/reports');
+                  // map action can be added later
+                }}
+                className="bg-[var(--accent-primary)] text-white
                                px-6 py-3 rounded-lg font-semibold 
-                               hover:bg-[#B8895C] dark:hover:bg-[#D1A972]
+                               hover:opacity-90
                                transition focus:outline-none border-0">
                 {card.btn}
               </button>
@@ -100,7 +102,7 @@ export default function Resident() {
 
         {/* Category Filter */}
         <div className="mb-8">
-          <h2 className="text-2xl font-bold text-[#1C1C1C] dark:text-[#D2B48C] mb-4">
+          <h2 className="text-2xl font-semibold text-[var(--text-primary)] mb-4">
             Filter by Category
           </h2>
           <div className="flex flex-wrap gap-3">
@@ -110,8 +112,8 @@ export default function Resident() {
                 onClick={() => setSelectedCategory(category.id)}
                 className={`px-4 py-2 rounded-lg font-semibold transition-all duration-300
                   ${selectedCategory === category.id
-                    ? 'bg-[#C69C6D] dark:bg-[#E0B98D] text-[#3A2618] dark:text-[#1C1C1C]'
-                    : 'bg-[#FAF3E0] dark:bg-[#4A3521] text-[#1C1C1C] dark:text-[#D2B48C] hover:bg-[#C69C6D]/30 dark:hover:bg-[#E0B98D]/20'
+                    ? 'bg-[var(--accent-primary)] text-white'
+                    : 'bg-[var(--bg-surface)] border border-[var(--border-default)] text-[var(--text-primary)] hover:bg-[var(--accent-primary)]/20'
                   }`}
               >
                 <span className="mr-2">{category.icon}</span>
@@ -123,34 +125,34 @@ export default function Resident() {
 
         {/* Recent Complaints */}
         <div className="mb-8">
-          <h2 className="text-2xl font-bold text-[#1C1C1C] dark:text-[#D2B48C] mb-6">
+          <h2 className="text-2xl font-semibold text-[var(--text-primary)] mb-6">
             Recent Complaints in Your Area
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredComplaints.map((complaint) => (
-              <div key={complaint.id} className="bg-[#FAF3E0] dark:bg-[#4A3521] rounded-xl shadow-lg p-6
+              <div key={complaint.id} className="bg-[var(--bg-surface)] border border-[var(--border-default)] rounded-xl shadow-lg p-6
                                               hover:shadow-xl transition-all duration-300">
                 <div className="flex items-center mb-4">
                   <div className="text-3xl mr-4">{complaint.thumbnail}</div>
                   <div>
-                    <h3 className="font-bold text-[#1C1C1C] dark:text-[#D2B48C]">{complaint.title}</h3>
-                    <p className="text-sm text-[#3E2C1C] dark:text-[#D2B48C]/70">{complaint.location}</p>
+                    <h3 className="font-semibold text-[var(--text-primary)]">{complaint.title}</h3>
+                    <p className="text-sm text-[var(--text-secondary)]">{complaint.location}</p>
                   </div>
                 </div>
                 
-                <p className="text-sm text-[#3E2C1C] dark:text-[#D2B48C]/80 mb-4">
+                <p className="text-sm text-[var(--text-secondary)] mb-4">
                   {complaint.description}
                 </p>
                 
                 <div className="flex justify-between items-center">
                   <span className={`px-3 py-1 rounded-full text-xs font-semibold ${
-                    complaint.status === 'Resolved' ? 'bg-green-100 text-green-800' :
-                    complaint.status === 'In Review' ? 'bg-yellow-100 text-yellow-800' :
-                    'bg-red-100 text-red-800'
+                    complaint.status === 'Resolved' ? 'bg-green-900/30 text-green-300 border border-green-800' :
+                    complaint.status === 'In Review' ? 'bg-blue-900/30 text-blue-300 border border-blue-800' :
+                    'bg-red-900/30 text-red-300 border border-red-800'
                   }`}>
                     {complaint.status}
                   </span>
-                  <span className="text-xs text-[#3E2C1C] dark:text-[#D2B48C]/60">{complaint.time}</span>
+                  <span className="text-xs text-[var(--text-secondary)]">{complaint.time}</span>
                 </div>
               </div>
             ))}
@@ -158,26 +160,26 @@ export default function Resident() {
         </div>
 
         {/* Statistics */}
-        <div className="bg-[#FAF3E0] dark:bg-[#4A3521] rounded-xl shadow-lg p-8 mb-10">
-          <h2 className="text-2xl font-bold text-[#1C1C1C] dark:text-[#D2B48C] mb-6">
+        <div className="bg-[var(--bg-surface)] border border-[var(--border-default)] rounded-xl shadow-lg p-8 mb-10">
+          <h2 className="text-2xl font-semibold text-[var(--text-primary)] mb-6">
             Your Neighborhood Stats
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
             <div className="text-center">
-              <div className="text-3xl font-bold text-[#C69C6D] dark:text-[#E0B98D] mb-2">12</div>
-              <div className="text-[#3E2C1C] dark:text-[#D2B48C]/70">Total Reports</div>
+              <div className="text-3xl font-semibold text-[var(--accent-primary)] mb-2">12</div>
+              <div className="text-[var(--text-secondary)]">Total Reports</div>
             </div>
             <div className="text-center">
-              <div className="text-3xl font-bold text-green-600 mb-2">8</div>
-              <div className="text-[#3E2C1C] dark:text-[#D2B48C]/70">Resolved</div>
+              <div className="text-3xl font-semibold text-green-400 mb-2">8</div>
+              <div className="text-[var(--text-secondary)]">Resolved</div>
             </div>
             <div className="text-center">
-              <div className="text-3xl font-bold text-yellow-600 mb-2">3</div>
-              <div className="text-[#3E2C1C] dark:text-[#D2B48C]/70">In Review</div>
+              <div className="text-3xl font-semibold text-blue-400 mb-2">3</div>
+              <div className="text-[var(--text-secondary)]">In Review</div>
             </div>
             <div className="text-center">
-              <div className="text-3xl font-bold text-red-600 mb-2">1</div>
-              <div className="text-[#3E2C1C] dark:text-[#D2B48C]/70">Pending</div>
+              <div className="text-3xl font-semibold text-red-400 mb-2">1</div>
+              <div className="text-[var(--text-secondary)]">Pending</div>
             </div>
           </div>
         </div>
