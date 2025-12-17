@@ -13,6 +13,7 @@ import Casual from "./pages/casual";
 import ReportPage from "./pages/ReportPage";
 import ReportsListPage from "./pages/ReportsListPage";
 import ProfilePage from "./pages/profile";
+import ReportActionPage from "./pages/ReportActionPage";
 import ExplorePlaces from "./pages/ExplorePlaces";
 import PrivateRoute from "./components/PrivateRoute";
 import LoginRoute from "./components/LoginRoute";
@@ -37,6 +38,7 @@ function App() {
               <Route path="/report" element={<PrivateRoute><ReportPage /></PrivateRoute>} />
               <Route path="/reports" element={<PrivateRoute><ReportsListPage /></PrivateRoute>} />
               <Route path="/profile" element={<PrivateRoute><ProfilePage /></PrivateRoute>} />
+              <Route path="/report-action/:id" element={<PrivateRoute><ReportActionPage /></PrivateRoute>} />
             </Routes>
           </div>
         </div>

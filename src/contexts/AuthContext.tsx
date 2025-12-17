@@ -3,7 +3,13 @@ import { fetchUser } from "../api";
 
 type AuthContextType = {
   token: string | null;
-  user: { id: number; username: string; email: string } | null;
+  user: { 
+    id: number; 
+    username: string; 
+    email: string; 
+    role?: 'admin' | 'authority' | 'citizen';
+    department?: { id: number; name: string } | null;
+  } | null;
   isAuthenticated: boolean;
   setToken: (t: string | null) => void;
   setUser: (u: any) => void;

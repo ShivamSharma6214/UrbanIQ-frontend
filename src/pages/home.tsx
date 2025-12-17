@@ -1,13 +1,18 @@
 import { useMode } from "../contexts/ModeContext";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "../contexts/AuthContext";
+import { useState, useEffect } from "react";
+import { listReports } from "../api";
 
 interface Complaint {
   id: number;
   title: string;
   location: string;
-  status: "Resolved" | "In Review" | "Pending";
-  thumbnail: string;
-  time: string;
+  status: string;
+  created_at: string;
+  complaint_type: string;
+  user?: { id: number };
+  assigned_department?: { id: number; name: string } | null;
 }
 
 interface CitySpot {
@@ -22,12 +27,63 @@ interface CitySpot {
 export default function Home() {
   const { setMode, showWelcomeModal } = useMode();
   const navigate = useNavigate();
+  const { token, user } = useAuth();
+  const [recentComplaints, setRecentComplaints] = useState<Complaint[]>([]);
+  const [loading, setLoading] = useState(false);
 
-  const recentComplaints: Complaint[] = [
-    { id: 1, title: "Pothole on Main Street", location: "Downtown District", status: "In Review", thumbnail: "🕳️", time: "2 hours ago" },
-    { id: 2, title: "Broken Streetlight", location: "Central Park Area", status: "Pending", thumbnail: "💡", time: "5 hours ago" },
-    { id: 3, title: "Garbage Collection Issue", location: "Residential Zone", status: "Resolved", thumbnail: "🗑️", time: "1 day ago" },
-  ];
+  useEffect(() => {
+    if (!token) return;
+    setLoading(true);
+    listReports(token)
+      .then((data) => {
+        const reports: Complaint[] = data.results || data || [];
+
+        const filtered = (() => {
+          if (!user) return [] as Complaint[];
+          if (user.role === 'admin') return reports;
+          if (user.role === 'authority') {
+            const deptId = user.department?.id;
+            return reports.filter(r => r.assigned_department?.id === deptId);
+          }
+          // citizen fallback
+          return reports.filter(r => r.user?.id === user.id);
+        })();
+
+        setRecentComplaints(filtered.slice(0, 6));
+      })
+      .catch((err) => console.error('Failed to load reports:', err))
+      .finally(() => setLoading(false));
+  }, [token, user]);
+
+  const getEmoji = (type: string) => {
+    const emojis: Record<string, string> = {
+      'Road': '🕳️',
+      'Garbage': '🗑️',
+      'Electricity': '💡',
+      'Water': '💧',
+      'Other': '🔧'
+    };
+    return emojis[type] || '📝';
+  };
+
+  const getTimeAgo = (dateStr: string) => {
+    const date = new Date(dateStr);
+    const now = new Date();
+    const diffMs = now.getTime() - date.getTime();
+    const diffMins = Math.floor(diffMs / 60000);
+    const diffHours = Math.floor(diffMins / 60);
+    const diffDays = Math.floor(diffHours / 24);
+    
+    if (diffMins < 60) return `${diffMins} minutes ago`;
+    if (diffHours < 24) return `${diffHours} hours ago`;
+    return `${diffDays} days ago`;
+  };
+
+  const handleReportClick = (id: number) => {
+    if (!user) return;
+    // Admin/Authority → action page; Citizen → read-only view
+    navigate(`/report-action/${id}`);
+  };
 
   const citySpots: CitySpot[] = [
     { id: 1, name: "The Hidden Café", cuisine: "Local Fusion", location: "Old Town", rating: "4.8", review: "Authentic local flavors with a modern twist" },
@@ -119,26 +175,44 @@ export default function Home() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 mb-6 sm:mb-8">
-            {recentComplaints.map((complaint) => (
-              <div key={complaint.id} className="bg-[var(--bg-surface)] border border-[var(--border-default)] rounded-xl shadow-lg p-4 sm:p-6
-                                                hover:shadow-xl transition-all duration-300">
-                <div className="flex items-center mb-4">
-                  <div className="text-2xl sm:text-3xl mr-3 sm:mr-4">{complaint.thumbnail}</div>
-                  <div>
-                    <h3 className="font-semibold text-[var(--text-primary)]">{complaint.title}</h3>
-                    <p className="text-sm sm:text-base text-[var(--text-secondary)]">{complaint.location}</p>
+            {loading ? (
+              <div className="col-span-full text-center py-12 text-[var(--text-secondary)]">
+                Loading reports...
+              </div>
+            ) : recentComplaints.length === 0 ? (
+              <div className="col-span-full text-center py-12 text-[var(--text-secondary)]">
+                No reports yet
+              </div>
+            ) : (
+              recentComplaints.map((complaint) => (
+                <div 
+                  key={complaint.id} 
+                  onClick={() => handleReportClick(complaint.id)}
+                  className={`bg-[var(--bg-surface)] border border-[var(--border-default)] rounded-xl shadow-lg p-4 sm:p-6 hover:shadow-xl transition-all duration-300 ${
+                    user && (user.role === 'admin' || user.role === 'authority') ? 'cursor-pointer' : ''
+                  }`}
+                >
+                  <div className="flex items-center mb-4">
+                    <div className="text-2xl sm:text-3xl mr-3 sm:mr-4">{getEmoji(complaint.complaint_type)}</div>
+                    <div>
+                      <h3 className="font-semibold text-[var(--text-primary)]">{complaint.title}</h3>
+                      <p className="text-sm sm:text-base text-[var(--text-secondary)]">{complaint.location || 'No location'}</p>
+                    </div>
+                  </div>
+                  <div className="flex justify-between items-center text-xs sm:text-sm">
+                    <span className={`px-2 py-1 rounded-full font-semibold ${
+                      complaint.status === "resolved" ? "bg-green-900/30 text-green-300 border border-green-800" :
+                      complaint.status === "in_progress" ? "bg-blue-900/30 text-blue-300 border border-blue-800" :
+                      "bg-red-900/30 text-red-300 border border-red-800"
+                    }`}>
+                      {complaint.status === 'in_progress' ? 'In Review' : 
+                       complaint.status.charAt(0).toUpperCase() + complaint.status.slice(1)}
+                    </span>
+                    <span className="text-[var(--text-secondary)]">{getTimeAgo(complaint.created_at)}</span>
                   </div>
                 </div>
-                <div className="flex justify-between items-center text-xs sm:text-sm">
-                  <span className={`px-2 py-1 rounded-full font-semibold ${
-                    complaint.status === "Resolved" ? "bg-green-900/30 text-green-300 border border-green-800" :
-                    complaint.status === "In Review" ? "bg-blue-900/30 text-blue-300 border border-blue-800" :
-                    "bg-red-900/30 text-red-300 border border-red-800"
-                  }`}>{complaint.status}</span>
-                  <span className="text-[var(--text-secondary)]">{complaint.time}</span>
-                </div>
-              </div>
-            ))}
+              ))
+            )}
           </div>
 
           <div className="text-center">

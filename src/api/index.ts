@@ -87,14 +87,31 @@ export async function createReport(token: string, formData: FormData) {
   }
 }
 
-export async function listReports() {
-  const res = await fetch(`${API_URL}/api/reports`);
+export async function listReports(token?: string) {
+  token = await refreshTokenIfNeeded() || token || undefined;
+  const res = await fetch(`${API_URL}/api/reports`, { headers: jsonHeaders(token || undefined) });
   return res.json();
 }
 
 export async function listMyReports(token: string) {
   token = await refreshTokenIfNeeded() || token;
   const res = await fetch(`${API_URL}/api/reports/mine`, { headers: jsonHeaders(token) });
+  return res.json();
+}
+
+export async function getReportDetails(token: string, id: number) {
+  token = await refreshTokenIfNeeded() || token;
+  const res = await fetch(`${API_URL}/api/reports/${id}`, { headers: jsonHeaders(token) });
+  return res.json();
+}
+
+export async function updateReportStatus(token: string, id: number, status: string, data?: any) {
+  token = await refreshTokenIfNeeded() || token;
+  const res = await fetch(`${API_URL}/api/reports/${id}`, {
+    method: 'PATCH',
+    headers: jsonHeaders(token),
+    body: JSON.stringify({ status, ...data })
+  });
   return res.json();
 }
 
@@ -107,12 +124,6 @@ export async function deleteReport(token: string, id: number) {
   token = await refreshTokenIfNeeded() || token;
   const res = await fetch(`${API_URL}/api/reports/${id}`, { method: 'DELETE', headers: jsonHeaders(token) });
   return res.ok;
-}
-
-export async function updateReportStatus(token: string, id: number, status: string) {
-  token = await refreshTokenIfNeeded() || token;
-  const res = await fetch(`${API_URL}/api/reports/${id}`, { method: 'PATCH', headers: jsonHeaders(token), body: JSON.stringify({ status }) });
-  return res.json();
 }
 
 export async function listDepartments(token: string) {
