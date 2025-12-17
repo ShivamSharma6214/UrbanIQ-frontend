@@ -251,7 +251,10 @@ export default function Home() {
                     <span className="text-yellow-500">⭐</span>
                     <span className="ml-1 font-semibold text-[var(--text-primary)]">{spot.rating}</span>
                   </div>
-                  <button className="text-[var(--accent-primary)] font-medium hover:opacity-80 transition text-sm sm:text-base">
+                  <button
+                    onClick={() => navigate('/explore')}
+                    className="text-[var(--accent-primary)] font-medium hover:opacity-80 transition text-sm sm:text-base"
+                  >
                     Explore on Map →
                   </button>
                 </div>
